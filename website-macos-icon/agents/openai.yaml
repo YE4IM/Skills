@@ -1,0 +1,4 @@
+interface:
+  display_name: "Website Icons for macOS"
+  short_description: "Download official favicons and create macOS ICNS icons"
+  default_prompt: "Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon."
