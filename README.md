@@ -1,6 +1,6 @@
-**English** | [中文](README.zh-CN.md)
-
 # Skills
+
+**English** | [中文](README.zh-CN.md)
 
 A small collection of agent skills for recurring workflows. Each skill is a folder with a `SKILL.md` (and optional scripts or references) that an agent can follow end to end.
 
@@ -39,4 +39,4 @@ These skills are written for agent runtimes that load a skill bundle by name and
 
 ## License
 
-Unless noted otherwise inside a skill folder, contents of this repository are provided as-is for personal and project use.
+[MIT](LICENSE)

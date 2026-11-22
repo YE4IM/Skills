@@ -1,6 +1,6 @@
-[English](README.md) | **中文**
-
 # Skills
+
+[English](README.md) | **中文**
 
 一组面向重复工作流的 Agent Skill 合集。每个 Skill 是一个目录，内含 `SKILL.md`（以及可选的脚本、参考资料），Agent 可按说明从头到尾执行。
 
@@ -37,6 +37,6 @@ Skills/
 
 这些 Skill 面向能按名称与描述加载 skill 包的 Agent 运行时；也可以人工按步骤执行。
 
-## 许可
+## 许可协议
 
-除非某个 Skill 目录内另有说明，本仓库内容按现状提供，供个人与项目使用。
+[MIT](LICENSE)
