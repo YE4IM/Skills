@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ghost Newsletters via Proton"
+  short_description: "Deploy, repair, or upgrade a Proton SMTP proxy for Ghost newsletters"
+  default_prompt: "Use $ghost-newsletter-proton to inspect my self-hosted Ghost newsletter proxy setup and plan a safe deployment or repair."

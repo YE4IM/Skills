@@ -130,14 +130,13 @@ MailManager resolves that URL before constructing the SMTP transport and applies
 MAIL_USERNAME/MAIL_PASSWORD, without replacing mail.php. The timeout value is a
 local choice; native support does not make it an upstream recommended value.
 
-Removed the local PHP patch helper and its tests because native configuration now
-owns TLS settings. Removed application-controller edits, dependency injection and
-manual lock removal as prescribed operations. Existing deployment overrides must
-be backed up and replaced only after isolated acceptance, not deleted blindly.
+Native configuration owns TLS settings; do not apply local PHP/controller patches,
+ad-hoc dependency injection, or manual lock removal. Back up any legacy deployment
+overrides and replace them only after isolated acceptance, never deleting them blindly.
 
-No PHP/Docker runtime was available in this maintenance environment. URL behavior
-above is source-verified; negative TLS tests and real delivery remain deployment
-acceptance requirements. Local Python checks do not certify this transport.
+Note: `MAIL_URL` parsing above is source-verified; negative TLS tests and real delivery
+remain deployment acceptance requirements. Local Python checks do not certify the PHP
+SMTP transport.
 
 Keep concrete commands/pass conditions in
 [operations](operations.md#concrete-checks-for-the-inspected-source), route examples

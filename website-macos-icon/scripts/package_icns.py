@@ -95,7 +95,9 @@ def publish(staging, png, icns, iconset):
 def package(source, png, icns, iconset, preserve_layout, body_size=824):
     if source.suffix.lower() == '.svg':
         raster = png.parent / 'rendered.svg.png'
-        run(['rsvg-convert', '--keep-aspect-ratio', '-w', '1024', '-h', '1024',
+        # Oversample normalized SVGs so padded viewBoxes downsample cleanly instead of upscaling.
+        svg_size = '1024' if preserve_layout else '2048'
+        run(['rsvg-convert', '--keep-aspect-ratio', '-w', svg_size, '-h', svg_size,
              source, '-o', raster])
         source = raster
     dimensions = subprocess.check_output(

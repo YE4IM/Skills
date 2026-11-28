@@ -202,6 +202,8 @@ def main(args):
         reason = str(exc) or 'Invalid request or response format.'
     except (ValueError, RecursionError):
         reason = 'Invalid request or response format.'
+    except FileExistsError:
+        reason = 'queued-id.private already exists; reconcile the existing request read-only.'
     except OSError:
         reason = 'Could not access private evidence or launch curl.'
     else:

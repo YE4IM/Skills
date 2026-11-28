@@ -343,29 +343,28 @@ default and does not inject arbitrary variables. Run `docker compose config --qu
 in the Ghost stack, then recreate only Ghost using its inspected service name.
 Verify effective bulk configuration and a native Ghost test per operations.
 
-Use one complete source for all three `bulkEmail.mailgun` fields. For the env
-example, save a private rollback copy, inventory Ghost JSON, Compose overrides
-and persisted newsletter Mailgun settings in Admin, and clear conflicting values.
-Test precedence on an isolated Ghost database with HTTPS origins A and B, each
-restricted to a private capture sink. Configure the full env triple for A and
-record a baseline native draft preview. Set the supported Admin fields to
-distinct B values, keeping both sets of credentials local. Verify the loaded
-config with a redacted exact-match probe. Send one new tagged preview and check
-the origin, domain path and credential match at the receiving endpoint. Then
-recreate the isolated Ghost with the env block removed and repeat against the
-complete Admin configuration. The Admin API may return a masked key. Compare
-the request's auth at B privately, using the result only as routing evidence if
-the backend rejects it. If the UI cannot set a custom origin, check domain and
-key at the controlled endpoint and prevent requests to public endpoints.
-Restore the intended single source and repeat with a fresh marker. Record the
-actual origin, domain and key match for each case.
+### Reconcile config precedence and verify native preview
 
-For each native preview record the draft, unique subject marker, authorized test
-recipient and time window privately. Capture the Admin API status, correlated
-proxy request and event, queue baseline and final pending/reserved/failed counts,
-and exactly one matching captured message. Require handoff, job clearance and no
-unexplained failure or backlog growth. Reconcile ambiguous requests before
-sending again. Verify inbox receipt independently with the authorized recipient.
+Use one complete source for all three `bulkEmail.mailgun` fields. For the env
+example, save a private rollback copy, inventory Ghost JSON, Compose overrides,
+and persisted newsletter Mailgun settings in Admin, and clear conflicting values.
+
+**Isolated precedence test (origins A and B, each routed to a private capture sink):**
+
+1. Configure the full env triple for origin A and record a baseline native draft preview.
+2. Set the supported Admin fields to distinct origin B values, keeping both credential sets local.
+3. Verify the loaded config with the redacted exact-match probe in operations, send one new tagged preview, and verify the origin, domain path, and credential match at the receiving endpoint.
+4. Recreate the isolated Ghost with the env block removed and repeat against the complete Admin configuration.
+   - The Admin API may return a masked key; compare the request's auth at B privately and treat it only as routing evidence if the backend rejects it.
+   - If the UI cannot set a custom origin, verify domain and key at the controlled endpoint and block requests to public endpoints.
+5. Restore the intended single authoritative source, repeat with a fresh marker, and record the actual origin, domain, and key match for each case.
+
+**Native preview evidence checklist:**
+
+- Record the draft, unique subject marker, authorized test recipient, and time window privately.
+- Capture the Admin API status, correlated proxy request and event, queue baseline and final pending/reserved/failed counts, and exactly one matching captured message.
+- Require handoff, job clearance, and no unexplained failure or backlog growth; reconcile ambiguous requests before sending again.
+- Verify inbox receipt independently with the authorized recipient.
 
 ## 9. Transactional SMTP, only when independently in scope
 

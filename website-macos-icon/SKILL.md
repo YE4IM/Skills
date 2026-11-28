@@ -1,6 +1,6 @@
 ---
 name: website-macos-icon
-description: Download official website favicons or brand icons, or turn a specified image into a macOS ICNS icon sized for Finder and the Dock. When a website offers multiple visually distinct candidates and the user has not selected one, deliver the originals for selection before making the ICNS.
+description: Download official website favicons or brand icons, or turn a specified image into a macOS ICNS icon sized for Finder and the Dock. When a website offers multiple visually distinct candidates and the user has not selected one, deliver the originals for selection before making the ICNS. Not for Xcode layered App Icon / Icon Composer projects.
 ---
 
 # Website Icons for macOS
@@ -38,24 +38,24 @@ Match the language of the user's request. Preserve the brand mark. Installing or
 ## Package and verify
 
 - Render SVGs at high resolution and downsample with a high-quality filter. Use the best available PNG resolution and preserve alpha. If you upscale a raster image, report its original resolution.
-- Use [scripts/package_icns.py](scripts/package_icns.py) with an already designed square icon. The script requires Python 3, ImageMagick (`magick`), and macOS `iconutil`. SVG input also requires `rsvg-convert` from librsvg.
+- Use [scripts/package_icns.py](scripts/package_icns.py) (resolved relative to the skill root `<skill-dir>`) with an already designed square icon. The script requires Python 3, ImageMagick (`magick`), and macOS `iconutil`. SVG input also requires `rsvg-convert` from librsvg.
 - The default mode measures the alpha ≥ 50% body bounds, fits that body proportionally within 824×824, and centers it on a 1024×1024 canvas. It transforms the full source to retain antialiasing and faint shadows within the canvas; content extending beyond the canvas is clipped. Use `--body-size N` (1–1024) to adjust the body size when a different margin is needed; it cannot be combined with `--preserve-layout`. Remove any stray marks before packaging. Use `--preserve-layout` for a checked 1024×1024 layout whose spacing, edges, or shadows should be retained.
 - The script produces a master PNG, ten iconset PNGs at 16, 32, 128, 256, and 512 points at 1× and 2×, and an ICNS. It fully decodes the layer PNGs, checks their dimensions and the ICNS structure, then extracts and decodes the 1024×1024 ICNS layer and checks for visible content before publishing the outputs.
 - If `iconutil` reports `Invalid Iconset`, check filenames, PNG format, and dimensions. The execution environment can produce this error for a valid iconset. Follow the environment's approval process if a run outside the sandbox is needed. After resolving a packaging failure, retry using the same output name.
 - Inspect the master PNG for transparency, smooth corners, stray pixels, and correct mark proportions. Compare with Finder at the same canvas size if a reference is available. The script verifies decoding of the largest ICNS layer; visually inspect it too if the preview or packaging result looks unexpected. Report actual Dock appearance only if observed.
 - Deliver clickable absolute paths to the ICNS and master PNG. Identify the source asset, backplate color, and any approximation used. Save new versions under new names and retain the originals.
 
-Normalize a prepared icon to the default bounds.
+Normalize a prepared icon to the default bounds (`<skill-dir>` is this skill's root directory).
 
 ```sh
-python3 scripts/package_icns.py /absolute/path/prepared-icon.svg \
+python3 "<skill-dir>/scripts/package_icns.py" /absolute/path/prepared-icon.svg \
   --output-dir /absolute/path/outputs --name Brand-macOS
 ```
 
 Preserve a checked 1024×1024 layout with a soft shadow.
 
 ```sh
-python3 scripts/package_icns.py /absolute/path/prepared-shadow.png \
+python3 "<skill-dir>/scripts/package_icns.py" /absolute/path/prepared-shadow.png \
   --output-dir /absolute/path/outputs --name Brand-macOS-shadow --preserve-layout
 ```
 
@@ -65,4 +65,4 @@ This workflow targets ICNS files for manual app-icon replacement. For a modern m
 
 ## Regression checks
 
-Run `python3 -m unittest discover -s tests -v` after changing the packaging script. Tests use temporary files and require the same macOS tools as packaging.
+Run `python3 -m unittest discover -s "<skill-dir>/tests" -v` (or from `<skill-dir>`, `python3 -m unittest discover -s tests -v`) after changing the packaging script. Tests use temporary files and require the same macOS tools as packaging.

@@ -17,11 +17,15 @@ A small collection of agent skills for recurring workflows. Each skill is a fold
 ```text
 Skills/
 ├── cursor-cloud-agents-purge/
-│   └── SKILL.md
-├── ghost-newsletter-proton/
 │   ├── SKILL.md
+│   └── agents/
+├── ghost-newsletter-proton/
+│   ├── README.md
+│   ├── SKILL.md
+│   ├── agents/
 │   ├── references/
-│   └── scripts/
+│   ├── scripts/
+│   └── tests/
 └── website-macos-icon/
     ├── SKILL.md
     ├── agents/

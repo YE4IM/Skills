@@ -94,6 +94,30 @@ class PackagingTests(unittest.TestCase):
                                           '-format', '%@', 'info:'], text=True)
         self.assertEqual(bounds, '824x412+100+306')
 
+    def test_padded_svg_renders_high_res_and_normalizes(self):
+        self.source = self.root / 'padded.svg'
+        self.source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">'
+                               '<rect x="250" y="250" width="500" height="500" fill="red"/></svg>')
+        seen = []
+        real_run = mod.run
+
+        def spy_run(args):
+            seen.append([str(a) for a in args])
+            return real_run(args)
+
+        out = self.root / 'out'
+        out.mkdir()
+        with patch.object(mod, 'run', side_effect=spy_run):
+            mod.package(self.source, out / 'Test-1024.png', out / 'Test.icns',
+                        out / 'Test.iconset', preserve_layout=False)
+        rsvg_cmds = [cmd for cmd in seen if cmd[0] == 'rsvg-convert']
+        self.assertEqual(len(rsvg_cmds), 1)
+        self.assertIn('2048', rsvg_cmds[0])
+        bounds = subprocess.check_output(['magick', str(out / 'Test-1024.png'),
+                                          '-alpha', 'extract', '-threshold', '50%',
+                                          '-format', '%@', 'info:'], text=True)
+        self.assertEqual(bounds, '824x824+100+100')
+
     def test_preserve_layout_and_invalid_options(self):
         self.image('-size', '1024x1024', 'xc:none', '-fill', 'red',
                    '-draw', 'rectangle 20,30 70,90')

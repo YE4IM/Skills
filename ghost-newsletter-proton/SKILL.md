@@ -103,16 +103,16 @@ queue, TLS, persistence, authentication, and event contracts.
 
 Apply the scope-specific [acceptance matrix](references/operations.md#acceptance-scope).
 Newsletter deployment requires proxy authentication, queue processing, correlated
-event polling, and a received Ghost native test. Test a real Ghost login email
-only when transactional mail is in scope. Check a Ghost-rewritten link if click analytics matter. Report versions,
-changes, evidence, analytics limits, remaining failures, and the rollback location.
-If a required external check cannot run, state that limitation rather than claim
-end-to-end success. Do not send a production campaign as a validation step.
+event polling, and a received Ghost native test. Use
+[scripts/check_acceptance.py](scripts/check_acceptance.py) (`<skill-dir>/scripts/check_acceptance.py`)
+from the private acceptance run directory to verify API queuing (`queued`) and perform
+read-only event correlation (`poll`) as documented in
+[operations](references/operations.md#acceptance-use-an-authorized-test-recipient).
+Test a real Ghost login email only when transactional mail is in scope. Check a
+Ghost-rewritten link if click analytics matter. Report versions, changes, evidence,
+analytics limits, remaining failures, and the rollback location. If a required external
+check cannot run, state that limitation rather than claim end-to-end success. Do not
+send a production campaign as a validation step.
 
 For each run, record the platform, component versions, image digests,
 verification results, private evidence locations and rollback location.
-To package the skill, write the archive outside this directory:
-
-```sh
-COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' -czf ../ghost-newsletter-proton.tar.gz SKILL.md references scripts
-```

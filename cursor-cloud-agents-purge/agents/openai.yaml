@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cursor Cloud Agents Purge"
+  short_description: "Back up and permanently delete Cursor cloud agent chats"
+  default_prompt: "Use $cursor-cloud-agents-purge to list my Cursor cloud agents, back up the ones I choose, and permanently delete them."

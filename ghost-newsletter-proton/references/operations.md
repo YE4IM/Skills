@@ -325,45 +325,16 @@ actual provider suppression. Do not purge test records to hide operational error
 3. Restore the snapshot into fresh candidate volumes. With producers and workers held, check mounts, the original key, migrations and effective configuration. Account for pending, reserved and failed jobs and external handoffs across the cutoff. Resume the worker only after excluding confirmed-sent and unknown work from replay. Run one authorized native test with scheduling paused, check the relevant queue and receipt, then resume dispatch. [Ambiguous send reconciliation](#ambiguous-sends-automatic-retry-versus-manual-resend)
 4. **On failure**, pause producers and consumers again. Preserve the failed candidate volumes and its private job/event records. Restore the previous pinned images, matching configuration, original key and pre-upgrade snapshot into **new rollback volumes**. Keep the snapshot intact. Restore the prior authoritative Ghost settings, reverse-proxy config and any DNS changes within scope. Before starting any worker, compare restored jobs and Ghost submissions with all handoffs since the snapshot, including attempts on the failed candidate. Quarantine handed-off and unknown attempts. If reconciliation or quarantine is incomplete, keep consumers and dispatch paused. Verify the restored path with a single authorized test before releasing scheduling.
 
-**Synthetic rollback rehearsal.** In the isolated project, hold consumers and
-queue three uniquely tagged requests. Take the quiescent snapshot before any
-worker runs. On the candidate, allow only the first request and its downstream
-SMTP child jobs to run. Keep the second confirmed unsent. Withhold the third
-request's outcome from the recovery operator to exercise unknown-state handling.
-Preserve the failed candidate and record fixture counts, then restore into a
-fresh volume. Match each request to its queue payload and reconcile against
-post-snapshot handoffs. Preserve the quarantined payloads and timestamps
-privately. After worker restart, require a single new capture for the eligible
-request, zero for both quarantined requests across the configured retry window
-and no residual retryable work. Record the image digests, matching `APP_KEY`
-result, before/after counts and private recovery locations.
+### Synthetic rollback rehearsal (isolated project)
 
-For the tested SQLite image, the maintenance project ran nginx and PHP-FPM
-from a private copy of `/etc/Procfile` with its `queue:` entry omitted. The
-ordinary image entrypoint starts its bundled worker. Check every container's
-process list, stop the maintenance HTTP service, and then snapshot the database
-while writers are held. Place the restored copy in a fresh volume with the
-inspected runtime's ownership and verify the effective `APP_KEY` matches
-privately before starting a worker.
+Run this rehearsal before relying on a rollback procedure for an upgrade ([tested image and counts](upstream.md#vps-runtime-verification-on-2026-11-19)):
 
-On the isolated restored copy, match the test subject and recipient in
-`newsletter_requests.original_request` to the request ID, then confirm that ID
-and its model type in the JSON job payload. Verify each exact job's queue,
-attempt count, reservation and availability. Preserve the full rows and payloads
-of the reconciled handed-off and unknown jobs privately. Quarantine only those
-rows from the runnable queue in one SQLite transaction. Require the expected
-row identities and counts, or roll back the transaction and leave the worker
-stopped. Retain the untouched snapshot and failed candidate for comparison.
-These checks were exercised on three fresh unreserved jobs. For reserved,
-released or nested jobs on a deployed queue, identify and reconcile every
-related payload against the deployed job schema before adapting the procedure.
-[Tested image and counts](upstream.md#vps-runtime-verification-on-2026-11-19)
-
-In the rehearsal, `php artisan queue:work --stop-when-empty --tries=3
---timeout=90` processed the eligible request and its SMTP child work. A
-subsequent live worker observed the restored queue for at least the configured
-180-second retry window. Verify counts and job state after the window before
-resuming dispatch.
+1. **Hold consumers and stage three tagged requests.** For the tested SQLite image, run nginx and PHP-FPM from a private copy of `/etc/Procfile` with its `queue:` entry omitted (the ordinary image entrypoint starts its bundled worker). Verify every container's process list has zero queue consumers, submit three uniquely tagged requests, stop the maintenance HTTP service, and take a quiescent database snapshot while writers are held.
+2. **Simulate a partial candidate failure.** On the candidate, allow only the first request and its downstream SMTP child jobs to run; keep the second confirmed unsent; withhold the third request's outcome from the recovery operator to exercise unknown-state handling. Preserve the failed candidate and record fixture counts.
+3. **Restore and reconcile before starting workers.** Place the restored snapshot into a fresh volume with the inspected runtime's ownership and privately verify the effective `APP_KEY` matches. Match each request's subject and recipient in `newsletter_requests.original_request` to its request ID, confirm that ID and model type in the JSON job payload, and inspect each job's queue, attempt count, reservation, and availability.
+4. **Quarantine atomically.** Save the full rows and payloads of the handed-off and unknown jobs privately, then quarantine only those rows from the runnable queue in one SQLite transaction. Require the expected row identities and counts (otherwise roll back the transaction and keep workers stopped). Retain the untouched snapshot and failed candidate for comparison.
+   - *Note:* These steps were exercised on three fresh unreserved jobs; for reserved, released, or nested jobs on a deployed queue, reconcile every related payload against the deployed job schema first.
+5. **Verify replay boundaries.** Run `php artisan queue:work --stop-when-empty --tries=3 --timeout=90` to process the eligible request and its SMTP child work, then observe with a live worker for at least the configured 180-second retry window. Require a single new capture for the eligible request, zero for both quarantined requests, and no residual retryable work. Record image digests, matching `APP_KEY` result, before/after counts, and private recovery locations.
 
 ## Health diagnostics without source modifications
 
