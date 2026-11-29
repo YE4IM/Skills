@@ -1,5 +1,7 @@
 # Verification, repair, upgrade and rollback
 
+Repairs start at [Failure map](#failure-map). Do not repeat deployment initialization for a repair. New deployments and upgrades use [Acceptance scope](#acceptance-scope) after the deployment or upgrade steps. Acceptance commands and the `check_acceptance.py` contract live in this file only.
+
 Contents: acceptance scope; private correlated test; concrete version checks;
 redacted Ghost check; failure map; retries and ambiguous sends; backup;
 upgrades/rollback; health diagnostics; provider migration.

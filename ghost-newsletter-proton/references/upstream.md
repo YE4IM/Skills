@@ -1,6 +1,6 @@
 # Upstream evidence and compatibility boundaries
 
-The source reviews below are dated 2026-11-10. Verify compatibility against the selected image digest and installed component versions before deployment.
+Use [Recheck during deployment](#recheck-during-deployment) for the image and account in front of you. Sections from [Targeted source review on 2026-11-10](#targeted-source-review-on-2026-11-10) onward are archived evidence for the revisions named there. They are not the procedure, and they do not prove a newly selected image behaves the same way. A dated review is not a runtime acceptance result.
 
 ## Source authority and limits
 

@@ -4,7 +4,7 @@ Contents: route selection; common Compose; native TLS configuration; Bridge; TLS
 startup; origin/admin; newsletter cutover; optional transactional mail.
 Commands run on the deployment host in its private deployment directory. Replace
 service names and example values with inspected values. This document is a
-version-sensitive recipe; see [upstream evidence](upstream.md).
+version-sensitive recipe. Recheck the selected image with [upstream triggers](upstream.md#recheck-during-deployment). Do not treat the dated reviews in that file as the current procedure.
 
 ## 1. Prepare and select the SMTP route
 

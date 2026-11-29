@@ -1,20 +1,13 @@
 # ghost-newsletter-proton (Maintainer Notes)
 
-Maintainer instructions for verifying and packaging this skill. Runtime execution guidance lives in [SKILL.md](SKILL.md) and [references/](references/).
-
-## Regression tests
-
-Run the acceptance helper unit tests from this directory:
-
-```sh
-python3 -m unittest discover -s tests -v
-```
+Maintainer packaging for this skill. Runtime execution lives in [SKILL.md](SKILL.md) and [references/](references/). The regression-test command is in the [repository root README](../README.md#tests). Run it from the repository root.
 
 ## Package the skill
 
-Write the release archive outside this directory (excluding local caches and macOS metadata):
+Write the release archive outside this directory. Exclude local caches, macOS metadata, and anything that can carry secrets (`.env`, netrc files, acceptance run directories, backups):
 
 ```sh
 COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' \
+  --exclude='.env' --exclude='*.netrc' --exclude='*.private' --exclude='*.private.*' \
   -czf ../ghost-newsletter-proton.tar.gz SKILL.md references scripts
 ```
