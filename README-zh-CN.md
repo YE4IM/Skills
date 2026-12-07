@@ -15,6 +15,7 @@
 | Skill | 指南 | 适用范围 | 包含文件 |
 | --- | --- | --- | --- |
 | [cursor-cloud-agents-purge](./cursor-cloud-agents-purge/) | [`SKILL.md`](./cursor-cloud-agents-purge/SKILL.md) | 用临时 API Key 备份后，永久删除 Cursor 云端 Agent 对话（全部、仅已归档或指定子集）。未事先要求取消的 `RUNNING` Agent 会跳过。 | `agents/openai.yaml` |
+| [dufs-https-deploy](./dufs-https-deploy/) | [`SKILL.md`](./dufs-https-deploy/SKILL.md) | 在全新 Linux VPS 上直接以 HTTPS 部署 `dufs`（443 端口、无反向代理），通过 `acme.sh` 与 Cloudflare DNS-01 签发 Let's Encrypt 证书，并按需配置仅管理员访问或匿名只读下载。 | `agents/openai.yaml` |
 | [ghost-newsletter-proton](./ghost-newsletter-proton/) | [`SKILL.md`](./ghost-newsletter-proton/SKILL.md) | 部署、修复或升级 Mailgun 兼容代理，使自建 Ghost 的 Newsletter 经 Proton Mail 发送（直连 SMTP Token 或无头 Bridge）。 | `references/`、`scripts/`、`tests/`、`README.md`、`agents/openai.yaml` |
 | [website-macos-icon](./website-macos-icon/) | [`SKILL.md`](./website-macos-icon/SKILL.md) | 下载官网 favicon 或品牌图标，或直接打包用户已指定的文件，生成适用于 Finder 与 Dock 的 macOS `.icns`。 | `scripts/`、`tests/`、`agents/openai.yaml` |
 
@@ -27,11 +28,12 @@
 
 ## 环境要求
 
-只阅读 Markdown 指南时没有额外依赖。运行某个 Skill 自带的辅助脚本时，只需要该 Skill 已证实的工具：
+只阅读 Markdown 指南时没有额外依赖。执行某个 Skill 或运行其自带的辅助脚本时，只需要下表已证实的条件：
 
 | Skill | 已证实的要求 |
 | --- | --- |
 | `cursor-cloud-agents-purge` | 支持浏览器自动化工具，并已登录 Cursor 账号。 |
+| `dufs-https-deploy` | 一台带 `systemd`、具备 root SSH 权限且 TCP 443 端口空闲的全新 Linux VPS；已通过 Cloudflare DNS 配置 A 记录指向该服务器的域名；以及 Cloudflare API Token 或 Global API Key（需附账号邮箱）。 |
 | `ghost-newsletter-proton` | 运行 `scripts/check_acceptance.py` 需 Python 3 与 `curl` 7.76.0+。部署主机需 Docker、自建 Ghost 与 Proton Mail。 |
 | `website-macos-icon` | 运行 `scripts/package_icns.py` 需 macOS、Python 3、ImageMagick（`magick`）与 `iconutil`。处理 SVG 时还需 `rsvg-convert`。 |
 
@@ -48,21 +50,25 @@ cd Skills
 
 1. 从上表选择一个 Skill，打开它的 `SKILL.md`。
 2. 把该目录加载到能发现 `SKILL.md` 的 Agent 运行时，或直接把目录交给 Agent。
-3. 给出具体任务。下面三条是各 Skill 的 `agents/openai.yaml` 默认提示词：
+3. 给出具体任务。下面四条是各 Skill 的 `agents/openai.yaml` 默认提示词：
 
 ```text
-Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon.
-Use $ghost-newsletter-proton to inspect my self-hosted Ghost newsletter proxy setup and plan a safe deployment or repair.
 Use $cursor-cloud-agents-purge to list my Cursor cloud agents, back up the ones I choose, and permanently delete them.
+Use $dufs-https-deploy to deploy dufs over HTTPS on my Linux VPS using Cloudflare DNS-01 and verify the permission matrix.
+Use $ghost-newsletter-proton to inspect my self-hosted Ghost newsletter proxy setup and plan a safe deployment or repair.
+Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon.
 ```
 
-4. 完成该 Skill 写明的备份、确认或验收门禁后再结束。修复 Ghost 代理时，从 `ghost-newsletter-proton/references/operations.md` 的故障表开始。用户已经给出图标文件或资源 URL 时，直接打包，不再回官网重找。
+4. 完成该 Skill 写明的备份、确认或验收门禁后再结束。`dufs-https-deploy` 需从用户本机通过公网 HTTPS 验证证书与权限矩阵后再结束。修复 Ghost 代理时，从 `ghost-newsletter-proton/references/operations.md` 的故障表开始。用户已经给出图标文件或资源 URL 时，直接打包，不再回官网重找。
 
 ## 用法
 
 ```text
 Skills/
 ├── cursor-cloud-agents-purge/
+│   ├── SKILL.md
+│   └── agents/
+├── dufs-https-deploy/
 │   ├── SKILL.md
 │   └── agents/
 ├── ghost-newsletter-proton/
@@ -93,7 +99,7 @@ python3 -m unittest discover -s website-macos-icon/tests -v
 
 - `ghost-newsletter-proton/tests` 有 7 项离线测试，校验 `scripts/check_acceptance.py`，不需要 Docker 或联网。
 - `website-macos-icon/tests` 有 10 项 macOS 打包测试，校验 `scripts/package_icns.py`。沙箱终端里 `iconutil` 可能报 `Invalid Iconset`，按 [website-macos-icon/SKILL.md](./website-macos-icon/SKILL.md) 的说明在沙箱外运行。
-- `cursor-cloud-agents-purge` 是纯文档 Skill，没有测试套件。
+- `cursor-cloud-agents-purge` 和 `dufs-https-deploy` 是纯文档 Skill，没有测试套件。
 
 ## 许可证
 

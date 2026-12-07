@@ -15,6 +15,7 @@ Self-contained agent skills for recurring workflows. Each directory is a `SKILL.
 | Skill | Guide | Scope | Included files |
 | --- | --- | --- | --- |
 | [cursor-cloud-agents-purge](./cursor-cloud-agents-purge/) | [`SKILL.md`](./cursor-cloud-agents-purge/SKILL.md) | Back up, then permanently delete Cursor cloud agent conversations (`all`, `archived`, or a subset) with a temporary API key. `RUNNING` agents are skipped unless cancellation was already requested. | `agents/openai.yaml` |
+| [dufs-https-deploy](./dufs-https-deploy/) | [`SKILL.md`](./dufs-https-deploy/SKILL.md) | Deploy `dufs` directly over HTTPS on a fresh Linux VPS (port 443, no reverse proxy) with a Let's Encrypt DNS-01 certificate via `acme.sh` and Cloudflare, configuring admin-only or anonymous read-only access. | `agents/openai.yaml` |
 | [ghost-newsletter-proton](./ghost-newsletter-proton/) | [`SKILL.md`](./ghost-newsletter-proton/SKILL.md) | Deploy, repair, or upgrade a Mailgun-compatible proxy so self-hosted Ghost newsletters send through Proton Mail (direct SMTP token or headless Bridge). | `references/`, `scripts/`, `tests/`, `README.md`, `agents/openai.yaml` |
 | [website-macos-icon](./website-macos-icon/) | [`SKILL.md`](./website-macos-icon/SKILL.md) | Download official favicons or brand marks, or package a file the user already named, into a macOS `.icns` icon for Finder and the Dock. | `scripts/`, `tests/`, `agents/openai.yaml` |
 
@@ -27,11 +28,12 @@ An agent that loads `SKILL.md` by name and description can run a skill directly.
 
 ## Requirements
 
-Reading the Markdown guides needs no extra tools. Helper scripts need only the tools listed for that skill:
+Reading the Markdown guides needs no extra tools. Running a skill or its helper scripts needs only the confirmed prerequisites below:
 
 | Skill | Confirmed requirements |
 | --- | --- |
 | `cursor-cloud-agents-purge` | A browser automation tool and a signed-in Cursor account. |
+| `dufs-https-deploy` | A fresh Linux VPS with `systemd`, root SSH access, and an unused TCP port 443; a domain with an A record on Cloudflare DNS; and a Cloudflare API Token or Global API Key (with account email). |
 | `ghost-newsletter-proton` | Python 3 and `curl` 7.76.0+ to run `scripts/check_acceptance.py`. The deployment host needs Docker, self-hosted Ghost, and Proton Mail. |
 | `website-macos-icon` | macOS with Python 3, ImageMagick (`magick`), and `iconutil` to run `scripts/package_icns.py`. SVG input also needs `rsvg-convert`. |
 
@@ -51,18 +53,22 @@ cd Skills
 3. Ask for a concrete task. These defaults come from each skill's `agents/openai.yaml`:
 
 ```text
-Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon.
-Use $ghost-newsletter-proton to inspect my self-hosted Ghost newsletter proxy setup and plan a safe deployment or repair.
 Use $cursor-cloud-agents-purge to list my Cursor cloud agents, back up the ones I choose, and permanently delete them.
+Use $dufs-https-deploy to deploy dufs over HTTPS on my Linux VPS using Cloudflare DNS-01 and verify the permission matrix.
+Use $ghost-newsletter-proton to inspect my self-hosted Ghost newsletter proxy setup and plan a safe deployment or repair.
+Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon.
 ```
 
-4. Finish only after that skill's backup, confirmation, or acceptance gate. A repair of the Ghost proxy starts at the failure map in `ghost-newsletter-proton/references/operations.md`. A named icon file or asset URL is packaged without another search of the site.
+4. Finish only after that skill's backup, confirmation, or acceptance gate. A `dufs-https-deploy` rollout finishes only after external HTTPS, certificate, and permission-matrix checks pass from the user's machine. A repair of the Ghost proxy starts at the failure map in `ghost-newsletter-proton/references/operations.md`. A named icon file or asset URL is packaged without another search of the site.
 
 ## Usage
 
 ```text
 Skills/
 ├── cursor-cloud-agents-purge/
+│   ├── SKILL.md
+│   └── agents/
+├── dufs-https-deploy/
 │   ├── SKILL.md
 │   └── agents/
 ├── ghost-newsletter-proton/
@@ -93,7 +99,7 @@ python3 -m unittest discover -s website-macos-icon/tests -v
 
 - `ghost-newsletter-proton/tests` has 7 offline tests for `scripts/check_acceptance.py`. They do not need Docker or a network.
 - `website-macos-icon/tests` has 10 macOS packaging tests for `scripts/package_icns.py`. A sandboxed terminal can make `iconutil` report `Invalid Iconset`. Run outside the sandbox when that happens, as [website-macos-icon/SKILL.md](./website-macos-icon/SKILL.md) describes.
-- `cursor-cloud-agents-purge` is documentation only and has no test suite.
+- `cursor-cloud-agents-purge` and `dufs-https-deploy` are documentation only and have no test suites.
 
 ## License
 

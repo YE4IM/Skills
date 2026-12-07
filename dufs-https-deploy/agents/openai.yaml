@@ -1,0 +1,4 @@
+interface:
+  display_name: "dufs HTTPS Deploy"
+  short_description: "Deploy dufs on a Linux VPS over HTTPS with Cloudflare DNS-01"
+  default_prompt: "Use $dufs-https-deploy to deploy dufs over HTTPS on my Linux VPS using Cloudflare DNS-01 and verify the permission matrix."
