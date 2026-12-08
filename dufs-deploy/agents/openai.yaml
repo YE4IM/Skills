@@ -1,0 +1,4 @@
+interface:
+  display_name: "dufs Deploy (Private HTTPS)"
+  short_description: "Deploy a private-only dufs file server on Ubuntu VPS with Docker Compose and Cloudflare DNS-01 HTTPS"
+  default_prompt: "Use $dufs-deploy to deploy a private password-protected dufs server with Docker Compose and Cloudflare DNS-01 HTTPS on my Ubuntu VPS, and verify all anonymous access is blocked."
