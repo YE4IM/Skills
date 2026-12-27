@@ -14,6 +14,7 @@ Self-contained agent skills for recurring workflows. Each directory is a `SKILL.
 
 | Skill | Guide | Scope | Included files |
 | --- | --- | --- | --- |
+| [115-video-organizer](./115-video-organizer/) | [`SKILL.md`](./115-video-organizer/SKILL.md) | Flatten video folders and normalize filenames inside a 115 Pan (`115.com`) subfolder in rate-limited batches, oldest to newest, via `ego-browser` and 115 web APIs. Drive root `cid=0` is blocked, and emptied folders move to the 115 recycle bin only after verifying every moved file in the target root. | `references/`, `scripts/`, `tests/`, `agents/openai.yaml` |
 | [cursor-cloud-agents-purge](./cursor-cloud-agents-purge/) | [`SKILL.md`](./cursor-cloud-agents-purge/SKILL.md) | Back up, then permanently delete Cursor cloud agent conversations (`all`, `archived`, or a subset) with a temporary API key. `RUNNING` agents are skipped unless cancellation was already requested. | `agents/openai.yaml` |
 | [dufs-deploy](./dufs-deploy/) | [`SKILL.md`](./dufs-deploy/SKILL.md) | Deploy a private-only (password-protected read and write) `dufs` file server on a fresh Ubuntu VPS with Docker Compose and native HTTPS via Let's Encrypt DNS-01 (`acme.sh` + Cloudflare). Anonymous access stays disabled. | `agents/openai.yaml` |
 | [ghost-newsletter-proton](./ghost-newsletter-proton/) | [`SKILL.md`](./ghost-newsletter-proton/SKILL.md) | Deploy, repair, or upgrade a Mailgun-compatible proxy so self-hosted Ghost newsletters send through Proton Mail (direct SMTP token or headless Bridge). | `references/`, `scripts/`, `tests/`, `README.md`, `agents/openai.yaml` |
@@ -24,7 +25,7 @@ Self-contained agent skills for recurring workflows. Each directory is a `SKILL.
 An agent that loads `SKILL.md` by name and description can run a skill directly. You can also follow the same guide by hand. There is no package to install.
 
 > [!WARNING]
-> `cursor-cloud-agents-purge` deletes through the API after one backup and one confirmation. That delete cannot be undone. `ghost-newsletter-proton` is an unofficial community integration and does not override Proton Mail's bulk-mailing limits.
+> `115-video-organizer` moves emptied folders and filtered ad/non-video leftovers to the 115 recycle bin only after verifying every moved video in the target root (it never permanently empties the recycle bin). `cursor-cloud-agents-purge` deletes through the API after one backup and one confirmation. That delete cannot be undone. `ghost-newsletter-proton` is an unofficial community integration and does not override Proton Mail's bulk-mailing limits.
 
 ## Requirements
 
@@ -32,6 +33,7 @@ Reading the Markdown guides needs no extra tools. Running a skill or its helper 
 
 | Skill | Confirmed requirements |
 | --- | --- |
+| `115-video-organizer` | `ego-browser` with a signed-in 115 Pan (`115.com`) account and Node.js `v18.7+` (`v20+` recommended) to run `scripts/run_all.mjs` and unit tests. |
 | `cursor-cloud-agents-purge` | A browser automation tool and a signed-in Cursor account. |
 | `dufs-deploy` | A fresh Ubuntu VPS with root SSH access (password known) and an unused TCP port 443; a domain with an A record on Cloudflare DNS; and Cloudflare DNS-01 credentials (`CF_Email` + `CF_Key`, or scoped `CF_Token` with `Zone:Read` + `Zone:DNS:Edit`, or `Zone:DNS:Edit` + `CF_Zone_ID`). |
 | `ghost-newsletter-proton` | Python 3 and `curl` 7.76.0+ to run `scripts/check_acceptance.py`. The deployment host needs Docker, self-hosted Ghost, and Proton Mail. |
@@ -53,18 +55,25 @@ cd Skills
 3. Ask for a concrete task. These defaults come from each skill's `agents/openai.yaml`:
 
 ```text
+Use $115-video-organizer to preview and organize video folders and filenames in my 115 Pan directory in safe, rate-limited batches.
 Use $cursor-cloud-agents-purge to list my Cursor cloud agents, back up the ones I choose, and permanently delete them.
 Use $dufs-deploy to deploy a private password-protected dufs server with Docker Compose and Cloudflare DNS-01 HTTPS on my Ubuntu VPS, and verify all anonymous access is blocked.
 Use $ghost-newsletter-proton to inspect my self-hosted Ghost newsletter proxy setup and plan a safe deployment or repair.
 Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon.
 ```
 
-4. Finish only after that skill's backup, confirmation, or acceptance gate. A `dufs-deploy` rollout finishes only after external HTTPS, certificate, and authenticated/anonymous permission-matrix checks pass from an external machine. A repair of the Ghost proxy starts at the failure map in `ghost-newsletter-proton/references/operations.md`. A named icon file or asset URL is packaged without another search of the site.
+4. Finish only after that skill's backup, confirmation, or acceptance gate. For `115-video-organizer`, confirm naming and filter rules and preview with `--dry-run` or a small trial batch before running full live batches. A `dufs-deploy` rollout finishes only after external HTTPS, certificate, and authenticated/anonymous permission-matrix checks pass from an external machine. A repair of the Ghost proxy starts at the failure map in `ghost-newsletter-proton/references/operations.md`. A named icon file or asset URL is packaged without another search of the site.
 
 ## Usage
 
 ```text
 Skills/
+├── 115-video-organizer/
+│   ├── SKILL.md
+│   ├── agents/
+│   ├── references/
+│   ├── scripts/
+│   └── tests/
 ├── cursor-cloud-agents-purge/
 │   ├── SKILL.md
 │   └── agents/
@@ -93,10 +102,12 @@ Skills/
 ## Tests
 
 ```bash
+node --test 115-video-organizer/tests
 python3 -m unittest discover -s ghost-newsletter-proton/tests -v
 python3 -m unittest discover -s website-macos-icon/tests -v
 ```
 
+- `115-video-organizer/tests` has 164 offline tests covering filename parsing, collision planning, CLI validation, mocked 115 API batches, and mocked `ego-browser` orchestration. They do not need a live 115 account or network.
 - `ghost-newsletter-proton/tests` has 7 offline tests for `scripts/check_acceptance.py`. They do not need Docker or a network.
 - `website-macos-icon/tests` has 10 macOS packaging tests for `scripts/package_icns.py`. A sandboxed terminal can make `iconutil` report `Invalid Iconset`. Run outside the sandbox when that happens, as [website-macos-icon/SKILL.md](./website-macos-icon/SKILL.md) describes.
 - `cursor-cloud-agents-purge` and `dufs-deploy` are documentation only and have no test suites.

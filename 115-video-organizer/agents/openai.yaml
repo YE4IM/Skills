@@ -1,0 +1,4 @@
+interface:
+  display_name: "115 Video Organizer"
+  short_description: "Flatten video folders and normalize filenames on 115 Pan in rate-limited batches"
+  default_prompt: "Use $115-video-organizer to preview and organize video folders and filenames in my 115 Pan directory in safe, rate-limited batches."
