@@ -1,0 +1,4 @@
+interface:
+  display_name: "Static Site Clean URLs"
+  short_description: "Clean http(s) directory URLs with full file:// preview support"
+  default_prompt: "Use $static-site-clean-urls to audit or update this static site so http(s) URLs omit index.html while local file:// previews (including 404.html) still work."

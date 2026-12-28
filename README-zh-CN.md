@@ -18,6 +18,7 @@
 | [cursor-cloud-agents-purge](./cursor-cloud-agents-purge/) | [`SKILL.md`](./cursor-cloud-agents-purge/SKILL.md) | 用临时 API Key 备份后，永久删除 Cursor 云端 Agent 对话（全部、仅已归档或指定子集）。未事先要求取消的 `RUNNING` Agent 会跳过。 | `agents/openai.yaml` |
 | [dufs-deploy](./dufs-deploy/) | [`SKILL.md`](./dufs-deploy/SKILL.md) | 在全新 Ubuntu VPS 上使用 Docker Compose 部署仅私有读写（需密码认证）的 `dufs` 文件服务器，通过 `acme.sh` 与 Cloudflare DNS-01 签发 Let's Encrypt 原生 HTTPS 证书，并保持禁用匿名访问。 | `agents/openai.yaml` |
 | [ghost-newsletter-proton](./ghost-newsletter-proton/) | [`SKILL.md`](./ghost-newsletter-proton/SKILL.md) | 部署、修复或升级 Mailgun 兼容代理，使自建 Ghost 的 Newsletter 经 Proton Mail 发送（直连 SMTP Token 或无头 Bridge）。 | `references/`、`scripts/`、`tests/`、`README.md`、`agents/openai.yaml` |
+| [static-site-clean-urls](./static-site-clean-urls/) | [`SKILL.md`](./static-site-clean-urls/SKILL.md) | 设计、迁移、审计或交叉复核静态多页 HTML 站点，使 `http(s)` 使用不含 `index.html` 的干净目录 URL，同时完整兼容本地 `file://` 预览（含 `404.html`）。 | `references/`、`scripts/`、`tests/`、`agents/openai.yaml` |
 | [website-macos-icon](./website-macos-icon/) | [`SKILL.md`](./website-macos-icon/SKILL.md) | 下载官网 favicon 或品牌图标，或直接打包用户已指定的文件，生成适用于 Finder 与 Dock 的 macOS `.icns`。 | `scripts/`、`tests/`、`agents/openai.yaml` |
 
 ## 概述
@@ -37,6 +38,7 @@
 | `cursor-cloud-agents-purge` | 支持浏览器自动化工具，并已登录 Cursor 账号。 |
 | `dufs-deploy` | 一台具备 root SSH 权限（已知密码）且 TCP 443 端口空闲的全新 Ubuntu VPS；已在 Cloudflare DNS 配置 A 记录指向该服务器的域名；以及 Cloudflare DNS-01 凭证（`CF_Email` + `CF_Key`，或带 `Zone:Read` + `Zone:DNS:Edit` 权限的 `CF_Token`，或 `Zone:DNS:Edit` + `CF_Zone_ID`）。 |
 | `ghost-newsletter-proton` | 运行 `scripts/check_acceptance.py` 需 Python 3 与 `curl` 7.76.0+。部署主机需 Docker、自建 Ghost 与 Proton Mail。 |
+| `static-site-clean-urls` | 运行 `scripts/check_static_urls.py` 与离线单元测试需 Python 3.9+（仅标准库）。压缩 JS 语法校验与 VM 验证脚本可选用 Node.js。 |
 | `website-macos-icon` | 运行 `scripts/package_icns.py` 需 macOS、Python 3、ImageMagick（`magick`）与 `iconutil`。处理 SVG 时还需 `rsvg-convert`。 |
 
 ## 安装
@@ -59,6 +61,7 @@ Use $115-video-organizer to preview and organize video folders and filenames in 
 Use $cursor-cloud-agents-purge to list my Cursor cloud agents, back up the ones I choose, and permanently delete them.
 Use $dufs-deploy to deploy a private password-protected dufs server with Docker Compose and Cloudflare DNS-01 HTTPS on my Ubuntu VPS, and verify all anonymous access is blocked.
 Use $ghost-newsletter-proton to inspect my self-hosted Ghost newsletter proxy setup and plan a safe deployment or repair.
+Use $static-site-clean-urls to audit or update this static site so http(s) URLs omit index.html while local file:// previews (including 404.html) still work.
 Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon.
 ```
 
@@ -87,6 +90,12 @@ Skills/
 │   ├── references/
 │   ├── scripts/
 │   └── tests/
+├── static-site-clean-urls/
+│   ├── SKILL.md
+│   ├── agents/
+│   ├── references/
+│   ├── scripts/
+│   └── tests/
 └── website-macos-icon/
     ├── SKILL.md
     ├── agents/
@@ -104,11 +113,13 @@ Skills/
 ```bash
 node --test 115-video-organizer/tests
 python3 -m unittest discover -s ghost-newsletter-proton/tests -v
+python3 -m unittest discover -s static-site-clean-urls/tests -v
 python3 -m unittest discover -s website-macos-icon/tests -v
 ```
 
 - `115-video-organizer/tests` 有 164 项离线测试，覆盖文件名解析、冲突规划、CLI 校验、模拟 115 API 批次与模拟 `ego-browser` 编排，不需要真实 115 账号或联网。
 - `ghost-newsletter-proton/tests` 有 7 项离线测试，校验 `scripts/check_acceptance.py`，不需要 Docker 或联网。
+- `static-site-clean-urls/tests` 有 12 项离线测试，校验 `scripts/check_static_urls.py`，覆盖内联与外置适配脚本、干净 URL 规则、`404.html` 约束、大小写不一致、`canonical`/`og:url`/`sitemap.xml`、`--static-only` 与 `--json` 输出。
 - `website-macos-icon/tests` 有 10 项 macOS 打包测试，校验 `scripts/package_icns.py`。沙箱终端里 `iconutil` 可能报 `Invalid Iconset`，按 [website-macos-icon/SKILL.md](./website-macos-icon/SKILL.md) 的说明在沙箱外运行。
 - `cursor-cloud-agents-purge` 和 `dufs-deploy` 是纯文档 Skill，没有测试套件。
 
