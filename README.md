@@ -21,6 +21,17 @@ Self-contained agent skills for recurring workflows. Each directory is a `SKILL.
 | [static-site-clean-urls](./static-site-clean-urls/) | [`SKILL.md`](./static-site-clean-urls/SKILL.md) | Design, migrate, audit, or cross-check static multi-page HTML sites so `http(s)` uses clean directory URLs without `index.html` while local `file://` previews (including `404.html`) still work. | `references/`, `scripts/`, `tests/`, `agents/openai.yaml` |
 | [website-macos-icon](./website-macos-icon/) | [`SKILL.md`](./website-macos-icon/SKILL.md) | Download official favicons or brand marks, or package a file the user already named, into a macOS `.icns` icon for Finder and the Dock. | `scripts/`, `tests/`, `agents/openai.yaml` |
 
+## Contents
+
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Usage](#usage)
+- [Tests](#tests)
+- [Changelog](#changelog)
+- [License](#license)
+
 ## Overview
 
 An agent that loads `SKILL.md` by name and description can run a skill directly. You can also follow the same guide by hand. There is no package to install.
@@ -38,7 +49,7 @@ Reading the Markdown guides needs no extra tools. Running a skill or its helper 
 | `cursor-cloud-agents-purge` | A browser automation tool and a signed-in Cursor account. |
 | `dufs-deploy` | A fresh Ubuntu VPS with root SSH access (password known) and an unused TCP port 443; a domain with an A record on Cloudflare DNS; and Cloudflare DNS-01 credentials (`CF_Email` + `CF_Key`, or scoped `CF_Token` with `Zone:Read` + `Zone:DNS:Edit`, or `Zone:DNS:Edit` + `CF_Zone_ID`). |
 | `ghost-newsletter-proton` | Python 3 and `curl` 7.76.0+ to run `scripts/check_acceptance.py`. The deployment host needs Docker, self-hosted Ghost, and Proton Mail. |
-| `static-site-clean-urls` | Python 3.9+ (stdlib only) to run `scripts/check_static_urls.py` and offline unit tests. Optional Node.js for running minified JS syntax checks and the VM harness. |
+| `static-site-clean-urls` | Python 3 (stdlib only) to run `scripts/check_static_urls.py` and offline unit tests. Optional Node.js for running minified JS syntax checks and the VM harness. |
 | `website-macos-icon` | macOS with Python 3, ImageMagick (`magick`), and `iconutil` to run `scripts/package_icns.py`. SVG input also needs `rsvg-convert`. |
 
 ## Installation
@@ -65,7 +76,7 @@ Use $static-site-clean-urls to audit or update this static site so http(s) URLs 
 Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon.
 ```
 
-4. Finish only after that skill's backup, confirmation, or acceptance gate. For `115-video-organizer`, confirm naming and filter rules and preview with `--dry-run` or a small trial batch before running full live batches. A `dufs-deploy` rollout finishes only after external HTTPS, certificate, and authenticated/anonymous permission-matrix checks pass from an external machine. A repair of the Ghost proxy starts at the failure map in `ghost-newsletter-proton/references/operations.md`. A named icon file or asset URL is packaged without another search of the site.
+4. Finish only after that skill's backup, confirmation, or acceptance gate. For `115-video-organizer`, confirm naming and filter rules and preview with `--dry-run` or a small trial batch before running full live batches. A `dufs-deploy` rollout finishes only after external HTTPS, certificate, and authenticated/anonymous permission-matrix checks pass from an external machine. A repair of the Ghost proxy starts at the failure map in [ghost-newsletter-proton/references/operations.md](./ghost-newsletter-proton/references/operations.md). For `static-site-clean-urls`, run `scripts/check_static_urls.py` and verify both `http(s)` and `file://` runtime behavior before finishing. A named icon file or asset URL is packaged without another search of the site.
 
 ## Usage
 
@@ -129,4 +140,4 @@ See [CHANGELOG.md](./CHANGELOG.md) for unreleased repository changes.
 
 ## License
 
-MIT License. See [LICENSE](./LICENSE).
+[MIT License](./LICENSE).

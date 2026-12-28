@@ -21,6 +21,17 @@
 | [static-site-clean-urls](./static-site-clean-urls/) | [`SKILL.md`](./static-site-clean-urls/SKILL.md) | 设计、迁移、审计或交叉复核静态多页 HTML 站点，使 `http(s)` 使用不含 `index.html` 的干净目录 URL，同时完整兼容本地 `file://` 预览（含 `404.html`）。 | `references/`、`scripts/`、`tests/`、`agents/openai.yaml` |
 | [website-macos-icon](./website-macos-icon/) | [`SKILL.md`](./website-macos-icon/SKILL.md) | 下载官网 favicon 或品牌图标，或直接打包用户已指定的文件，生成适用于 Finder 与 Dock 的 macOS `.icns`。 | `scripts/`、`tests/`、`agents/openai.yaml` |
 
+## 目录
+
+- [概述](#概述)
+- [环境要求](#环境要求)
+- [安装](#安装)
+- [快速开始](#快速开始)
+- [用法](#用法)
+- [测试](#测试)
+- [变更日志](#变更日志)
+- [许可证](#许可证)
+
 ## 概述
 
 支持按名称与描述加载 `SKILL.md` 的 Agent 可以直接调用；也可以按同一份指南手工执行。无需通过包管理器安装。
@@ -38,7 +49,7 @@
 | `cursor-cloud-agents-purge` | 支持浏览器自动化工具，并已登录 Cursor 账号。 |
 | `dufs-deploy` | 一台具备 root SSH 权限（已知密码）且 TCP 443 端口空闲的全新 Ubuntu VPS；已在 Cloudflare DNS 配置 A 记录指向该服务器的域名；以及 Cloudflare DNS-01 凭证（`CF_Email` + `CF_Key`，或带 `Zone:Read` + `Zone:DNS:Edit` 权限的 `CF_Token`，或 `Zone:DNS:Edit` + `CF_Zone_ID`）。 |
 | `ghost-newsletter-proton` | 运行 `scripts/check_acceptance.py` 需 Python 3 与 `curl` 7.76.0+。部署主机需 Docker、自建 Ghost 与 Proton Mail。 |
-| `static-site-clean-urls` | 运行 `scripts/check_static_urls.py` 与离线单元测试需 Python 3.9+（仅标准库）。压缩 JS 语法校验与 VM 验证脚本可选用 Node.js。 |
+| `static-site-clean-urls` | 运行 `scripts/check_static_urls.py` 与离线单元测试需 Python 3（仅标准库）。压缩 JS 语法校验与 VM 验证脚本可选用 Node.js。 |
 | `website-macos-icon` | 运行 `scripts/package_icns.py` 需 macOS、Python 3、ImageMagick（`magick`）与 `iconutil`。处理 SVG 时还需 `rsvg-convert`。 |
 
 ## 安装
@@ -54,7 +65,7 @@ cd Skills
 
 1. 从上表选择一个 Skill，打开它的 `SKILL.md`。
 2. 把该目录加载到能发现 `SKILL.md` 的 Agent 运行时，或直接把目录交给 Agent。
-3. 给出具体任务。下面五条是各 Skill 的 `agents/openai.yaml` 默认提示词：
+3. 给出具体任务。以下为各 Skill 的 `agents/openai.yaml` 默认提示词：
 
 ```text
 Use $115-video-organizer to preview and organize video folders and filenames in my 115 Pan directory in safe, rate-limited batches.
@@ -65,7 +76,7 @@ Use $static-site-clean-urls to audit or update this static site so http(s) URLs 
 Use $website-macos-icon to download the official favicon candidates so I can choose one for a macOS ICNS icon.
 ```
 
-4. 完成该 Skill 写明的备份、确认或验收门禁后再结束。使用 `115-video-organizer` 时，先确认命名与过滤规则，并在运行完整实盘批次前先用 `--dry-run` 或小规模试运行批次预览。`dufs-deploy` 需从外部机器验证公网 HTTPS、证书以及认证读写与匿名拦截矩阵后再结束。修复 Ghost 代理时，从 `ghost-newsletter-proton/references/operations.md` 的故障表开始。用户已经给出图标文件或资源 URL 时，直接打包，不再回官网重找。
+4. 完成该 Skill 写明的备份、确认或验收门禁后再结束。使用 `115-video-organizer` 时，先确认命名与过滤规则，并在运行完整实盘批次前先用 `--dry-run` 或小规模试运行批次预览。`dufs-deploy` 需从外部机器验证公网 HTTPS、证书以及认证读写与匿名拦截矩阵后再结束。修复 Ghost 代理时，从 [ghost-newsletter-proton/references/operations.md](./ghost-newsletter-proton/references/operations.md) 的故障表开始。使用 `static-site-clean-urls` 时，结束前需运行 `scripts/check_static_urls.py` 并验证 `http(s)` 与 `file://` 运行时行为。用户已经给出图标文件或资源 URL 时，直接打包，不再回官网重找。
 
 ## 用法
 
@@ -129,4 +140,4 @@ python3 -m unittest discover -s website-macos-icon/tests -v
 
 ## 许可证
 
-MIT 许可证。详见 [LICENSE](./LICENSE)。
+[MIT 许可证](./LICENSE)。
